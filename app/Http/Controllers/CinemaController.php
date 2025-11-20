@@ -9,7 +9,6 @@ use Maatwebsite\Excel\Facades\excel;
 use App\Exports\CinemaExport;
 use Yajra\DataTables\Facades\DataTables;
 
-
 class CinemaController extends Controller
 {
     /**
@@ -105,21 +104,38 @@ class CinemaController extends Controller
      */
     public function destroy($id)
     {
-        // count() : menghitung jumlah data yang didapat 
         $schedules = Schedule::where('cinema_id', $id)->count();
-
-        if($schedules) {
-            return redirect()->route('admin.cinemas.index')->with('error', 'Data dapat menghapus karena ada jadwal yang terkait dengan bioskop ini');
+        if($schedules){
+            return redirect()->route('admin.cinemas.index')->with('error', 'Data bioskop tidak bisa dihapus karena memiliki jadwal tayang');
         }
-
         $deleteData = Cinema::where('id', $id)->delete();
-
         if($deleteData){
             return redirect()->route('admin.cinemas.index')->with('success', 'Data bioskop berhasil dihapus');
         } else {
             return redirect()->back()->with('error', 'Data bioskop gagal dihapus');
         }
     }
+
+    public function trash()
+    {
+        $cinemas = Cinema::onlyTrashed()->get();
+        return view('admin.cinema.trash', compact('cinemas'));
+    }
+
+    public function restore($id)
+    {
+        $cinema = Cinema::onlyTrashed()->find($id);
+        $cinema->restore();
+        return redirect()->route('admin.cinemas.index')->with('success', 'Data bioskop berhasil dikembalikan');
+    }
+
+    public function deletePermanent($id)
+    {
+        $cinema = Cinema::onlyTrashed()->find($id);
+        $cinema->forceDelete();
+        return redirect()->route('admin.cinemas.index')->with('success', 'Data bioskop berhasil dihapus permanen');
+    }
+
     public function export()
     {
         // nama file yang akan di unduh
@@ -128,82 +144,43 @@ class CinemaController extends Controller
         return excel::download(new CinemaExport, $fileName);
     }
 
-    // Recycle Bin Functions
-    public function trash()
-    {
-        $cinemas = Cinema::onlyTrashed()->paginate(10);
-        return view('admin.cinema.trash', compact('cinemas'));
-    }
 
-    public function restore($id)
-    {
-        $cinema = Cinema::onlyTrashed()->findOrFail($id);
-        if ($cinema->restore()) {
-            return redirect()->route('admin.cinemas.trash')->with('success', 'Data bioskop berhasil dikembalikan.');
-        } else {
-            return redirect()->route('admin.cinemas.trash')->with('error', 'Data bioskop gagal dikembalikan.');
-        }
-    }
+public function datatables()
+{
+    $cinemas = Cinema::query();
 
-    public function deletePermanent($id)
-    {
-        $cinema = Cinema::onlyTrashed()->findOrFail($id);
-        if ($cinema->forceDelete()) {
-            return redirect()->route('admin.cinemas.trash')->with('success', 'Data bioskop telah dihapus permanen.');
-        } else {
-            return redirect()->route('admin.cinemas.trash')->with('error', 'Data bioskop gagal dihapus permanen.');
-        }
-    }
-
-    public function restoreAll()
-    {
-        try {
-            Cinema::onlyTrashed()->restore();
-            return redirect()->route('admin.cinemas.trash')->with('success', 'Semua data bioskop berhasil dikembalikan.');
-        } catch (\Exception $e) {
-            return redirect()->route('admin.cinemas.trash')->with('error', 'Gagal mengembalikan semua data bioskop: ' . $e->getMessage());
-        }
-    }
-
-    public function deleteAllPermanent()
-    {
-        try {
-            Cinema::onlyTrashed()->forceDelete();
-            return redirect()->route('admin.cinemas.trash')->with('success', 'Semua data bioskop telah dihapus permanen.');
-        } catch (\Exception $e) {
-            return redirect()->route('admin.cinemas.trash')->with('error', 'Gagal menghapus semua data bioskop: ' . $e->getMessage());
-        }
-    }
-
-    public function datatables()
-    {
-        $cinemas = Cinema::query();
-
-        return DataTables::of($cinemas)
-            ->addIndexColumn()
-            ->addColumn('action', function ($cinema) {
-                $btnEdit = '<a href="' . route('admin.cinemas.edit', $cinema->id) . '" class="btn btn-primary">Edit</a>';
-                $btnDelete = '
-                <form action="' . route('admin.cinemas.delete', $cinema->id) . '" method="POST" style="display:inline-block;">
+    return DataTables::of($cinemas)
+        ->addIndexColumn()
+        ->addColumn('action', function($cinema){
+            $btnEdit = '<a href="' . route('admin.cinemas.edit', $cinema->id) . '" class="btn btn-primary">Edit</a>';
+            $btnDelete = '
+                <form action="' . route('admin.cinemas.delete', $cinema->id) . '" method="POST" style="display:inline-block">
                     ' . csrf_field() . method_field('DELETE') . '
                     <button type="submit" class="btn btn-danger">Hapus</button>
                 </form>
             ';
-                return '<div class="d-flex justify-content-center gap-2">' . $btnEdit . $btnDelete . '</div>';
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-    }
+            return '<div class="d-flex justify-content-center gap-2">'.$btnEdit.$btnDelete.'</div>';
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+}
 
-    public function cinemaList() {
-        $cinemas = Cinema::all();
-        return view('schedule.cinemas', compact('cinemas'));
-    }
+public function cinemaList(){
+    $cinemas = Cinema::all();
+    return view ('schedule.cinemas', compact ('cinemas'));
+}
 
-    public function cinemaSchedules($cinema_id) {
-        $schedules = Schedule::where('cinema_id', $cinema_id)->with('movie')->whereHas('movie', function($q) {
+public function cinemaSchedules($cinema_id)
+{
+    $schedules = Schedule::where('cinema_id', $cinema_id)
+        ->with('movie')
+        ->whereHas('movie', function ($q) {
             $q->where('actived', 1);
-        })->get();
-        return view('schedule.cinema-schedules', compact('schedules'));
-    }
+        })
+        ->get();
+
+    return view('schedule.cinema-schedules', compact('schedules'));
+}
+
+
 }

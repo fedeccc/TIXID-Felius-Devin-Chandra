@@ -75,7 +75,7 @@ class MovieController extends Controller
             'genre' => $request->genre,
             'director' => $request->director,
             'age_rating' => $request->age_rating,
-            'poster' => $path,   //path ke lokasi file yang disimpan dari storeAs()
+            'poster' => $path, //path ke lokasi file yang disimpan dari storeAs()
             'description' => $request->description,
             'actived' => 1
         ]);
@@ -311,4 +311,14 @@ public function datatables() {
     })->rawColumns(['poster_img', 'actived_badge', 'action'])->make(true);
 }
 
+public function chartData()
+{
+    $movieActive = Movie::where('actived', 1)->count();
+    $movieNonActive = Movie::where('actived' , 0)->count();
+    //karna chartnua hanya perlu di ju,alj kd hitung dengan count();
+    $data = [$movieActive, $movieNonActive];
+    return response()->json([
+        'data' => $data
+    ]);
+}
 }

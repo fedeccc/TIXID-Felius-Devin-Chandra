@@ -64,11 +64,11 @@
     <script>
         function addInput() {
             const content = `
-                <div class="d-flex align-items-center hour-additional mb-3">
+                <div class="d-flex align-items-center hour-item mb-3">
                     <input type="time" name="hours[]" class="form-control" value="">
                     <i class="fa-solid fa-circle-xmark text-danger my-2 mx-2" 
                     style="font-size: 1.5rem; cursor: pointer" 
-                    onclick="this.closest('.hour-additional').remove()"></i>
+                    onclick="this.closest('.hour-item').remove()"></i>
                 </div>
             `;
             document.querySelector('#additionalInput').innerHTML += content;

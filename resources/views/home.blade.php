@@ -22,7 +22,7 @@
 
 .main-footer h3,
 .main-footer h4 {
-    color: #fff;
+    color: #a19999;
     margin-bottom: 15px;
 }
 
@@ -195,7 +195,7 @@
                 </ul>
             </div>
 
-            <div class="footer-section social-links">
+            <div class="footer-section socialx-links">
                 <h4>TIX ID SUPPORT</h4>
                 <p>E-MAIL: HELP@TIX.ID</p>
                 <h4>FOLLOW US</h4>

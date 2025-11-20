@@ -77,7 +77,7 @@
                             <a class="nav-link" href="{{route('cinemas.list')}}">Bioskop</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Ticket</a>
+                            <a class="nav-link" href="{{route('tickets.index')}}">Ticket</a>
                         </li>
                     @endif
                 </ul>
@@ -103,6 +103,18 @@
     </nav>
     <!-- Navbar -->
 
+    {{-- @if (Session::get('accessDenied'))
+        <div class="alert alert-danger alert-top-right">
+            {{Session::get('accessDenied')}}
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    @endif --}}
+
+        @if (Session::get('accessDenied'))
+        <div class="alert alert-danger alert-top-right">
+            {{Session::get('accessDenied')}}
+        </div>
+    @endif
 
     @yield('content')
     {{-- datatable CDN --}}
@@ -116,6 +128,8 @@
     </script>
     <!-- MDB -->
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/9.1.0/mdb.umd.min.js"></script>
+    <!--CDN ChartJsd-->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     {{-- Menyimpan konten dinamis bagian js --}}
     @stack('script');

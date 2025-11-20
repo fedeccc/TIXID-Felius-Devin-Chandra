@@ -15,7 +15,7 @@
                 </div>
             </div>
         </form>
-        <div class="mt-3 d-flex justify-content-center container gap-2">
+        <div class="mt-3 d-flex justify-content-center container gap-2 ">
             @foreach ($movies as $item)
                 <div class="card shadow-sm text-center mx-1" style="width: 15rem;">
                     <img src="{{ asset('storage/' . $item['poster']) }}"class="card-img-top"
